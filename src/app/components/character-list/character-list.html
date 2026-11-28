@@ -1,0 +1,87 @@
+<div class="container">
+  <header class="header">
+    <h1>Dragon Ball Characters</h1>
+    <div class="filter-box">
+      <input
+        type="text"
+        [(ngModel)]="listFilter"
+        placeholder="Filtrar por nombre, raza o afiliación (ej. Goku, Saiyan, Z Fighter)..."
+      />
+    </div>
+  </header>
+
+  @if (loading) {
+    <p class="status-msg">Cargando guerreros...</p>
+  } @else {
+    <div class="cards-grid">
+      @for (char of characters | characterFilter:listFilter; track char.id) {
+        <article class="character-card" (click)="openDetail(char.id)">
+          <div class="card-image-wrapper">
+            <img [src]="char.image" [alt]="char.name" loading="lazy" />
+          </div>
+
+          <div class="card-info">
+            <h2>{{ char.name }}</h2>
+            <p class="subtitle">{{ char.race }} - {{ char.gender }}</p>
+
+            <div class="stat">
+              <span class="label">Base KI:</span>
+              <span class="value">{{ char.ki }}</span>
+            </div>
+
+            <div class="stat">
+              <span class="label">Total KI:</span>
+              <span class="value">{{ char.maxKi }}</span>
+            </div>
+
+            <div class="stat">
+              <span class="label">Affiliation:</span>
+              <span class="value">{{ char.affiliation }}</span>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="status-msg">No se encontraron personajes con "{{ listFilter }}".</p>
+      }
+    </div>
+  }
+</div>
+
+@if (selectedCharacter) {
+  <div class="modal-backdrop" (click)="closeDetail()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="close-btn" (click)="closeDetail()">✕</button>
+
+      <div class="modal-header">
+        <img [src]="selectedCharacter.image" [alt]="selectedCharacter.name" />
+        <div>
+          <h2>{{ selectedCharacter.name }}</h2>
+          <p class="subtitle">{{ selectedCharacter.race }} - {{ selectedCharacter.gender }}</p>
+          <p class="description">{{ selectedCharacter.description }}</p>
+        </div>
+      </div>
+
+      @if (selectedCharacter.originPlanet) {
+        <div class="planet-section">
+          <h3>Planeta de origen: {{ selectedCharacter.originPlanet.name }}</h3>
+          <p>{{ selectedCharacter.originPlanet.description }}</p>
+        </div>
+      }
+
+      @if (selectedCharacter.transformations?.length) {
+        <div class="transformations-section">
+          <h3>Transformaciones</h3>
+          <div class="transformations-grid">
+            @for (t of selectedCharacter.transformations; track t.id) {
+              <div class="trans-card">
+                <img [src]="t.image" [alt]="t.name" />
+                <p class="trans-name">{{ t.name }}</p>
+                <span class="value">KI: {{ t.ki }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
